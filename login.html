@@ -1,95 +1,100 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<html lang="en">
 
 <head>
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Just Auth!</title>
   <style>
-    html,
-    input {
-      font-family: "Tex Gyre Heros", "Nimbus Sans L", Helvetica, Arial, sans-serif;
-    }
-
-    html {
-      font-size: 100%;
-      height: 100%;
-      margin: 0;
-    }
-
-    h1 {
-      font-weight: bold;
-      font-size: 320%;
-      color: #2d4f8e;
-      text-align: center;
-    }
-
-    body {
-      position: relative;
-      top: 25%;
-    }
-
-    form {
-      max-width: 50em;
-      margin: auto;
-      display: flex;
-    }
-
-    input {
-      border-radius: 0.2em;
-      padding: 0.3em 0.2em 0.05em;
-      font-size: 160%;
-
-    }
-
-    input[type="text"] {
-      border: thick solid #de5833;
-      outline-color: #de5833;
-      background-color: white;
-      color: black;
-      text-align: left;
-      flex: auto;
-      width: 100%;
-    }
-
-    input[type="submit"] {
-      border: thick solid #64bb45;
-      outline-color: #64bb45;
-      background-color: #64bb45;
-      color: white;
-      cursor: pointer;
-      flex: none;
-      margin-left: 0.2em;
-    }
-
-    div {
-      margin: auto;
+    :root {
+      --bg: #f4f6fa;
+      --fg: #2d4f8e;
+      --field-bg: #fff;
+      --field-border: #c5cede;
+      --accent: #64bb45;
+      --focus: #de5833;
     }
 
     @media (prefers-color-scheme: dark) {
-
-      html,
-      input[type="text"] {
-        background-color: #2d4f8e;
+      :root {
+        --bg: #2d4f8e;
+        --fg: #fff;
+        --field-bg: #fff;
+        --field-border: transparent;
       }
+    }
 
-      html,
-      h1,
-      input[type="text"] {
-        color: white;
-      }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-content: center;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font-size: 3rem;
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      gap: 0.5rem;
+      width: min(28rem, 90vw);
+    }
+
+    input {
+      font: inherit;
+      font-size: 1.25rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.4rem;
+    }
+
+    input[type="password"] {
+      flex: 1;
+      min-width: 0;
+      border: 2px solid var(--field-border);
+      background: var(--field-bg);
+      color: #111;
+    }
+
+    input[type="password"]:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    input[type="submit"] {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input[type="submit"]:hover {
+      filter: brightness(1.08);
     }
   </style>
 </head>
 
 <body>
-  <h1>Just Auth!</h1>
-  <form method="post" action="/login">
-    <div>
-      <input type="password" name="password" autocomplete="off" value="" autofocus="" placeholder="Password" />
-      <input type="hidden" name="redirect_path" value="{redirect_path}" />
-      <input type="submit" value="Log in" />
-    </div>
-  </form>
+  <main>
+    <h1>Just Auth!</h1>
+    <form method="post" action="/login">
+      <input type="password" name="password" autocomplete="current-password" autofocus placeholder="Password" aria-label="Password">
+      <input type="hidden" name="redirect_path" value="{redirect_path}">
+      <input type="submit" value="Log in">
+    </form>
+  </main>
 </body>
 
 </html>
