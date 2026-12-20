@@ -19,8 +19,6 @@ PORT = int(os.environ.get("JUST_AUTH_PORT", 8486))
 
 
 def is_local_path(path):
-    # Browsers read "//host" and "/\host" as links to another site, and drop
-    # tabs and newlines first, so "/\t/host" counts too.
     path = "".join(c for c in path if c >= " ")
     return path.startswith("/") and path[1:2] not in ("/", "\\")
 
