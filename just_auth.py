@@ -1,16 +1,26 @@
 #!/usr/bin/python3
 import hashlib
+import hmac
 import html
 import http.server
 import os
+import sys
 
 from http.client import HTTPConnection
 from urllib.parse import quote, parse_qs, urlparse
 
-PASSWORD = os.environ.get("JUST_AUTH_PASSWORD", "super secret password")
-SALT = os.environ.get("JUST_AUTH_SALT", "pretty secret salt")
+PASSWORD = os.environ.get("JUST_AUTH_PASSWORD")
+SALT = os.environ.get("JUST_AUTH_SALT")
+if not PASSWORD or not SALT:
+    sys.exit("Set JUST_AUTH_PASSWORD and JUST_AUTH_SALT before starting Just Auth")
+TOKEN = hashlib.sha256((PASSWORD + SALT).encode("utf-8")).hexdigest()
 PROXY_TO_URL = os.environ.get("JUST_AUTH_PROXY_TO_URL", "http://localhost:8000")
 PORT = int(os.environ.get("JUST_AUTH_PORT", 8486))
+
+
+def is_local_path(path):
+    path = "".join(c for c in path if c >= " ")
+    return path.startswith("/") and path[1:2] not in ("/", "\\")
 
 
 class JustAuthHandler(http.server.BaseHTTPRequestHandler):
@@ -114,20 +124,25 @@ class JustAuthHandler(http.server.BaseHTTPRequestHandler):
             self.show_text("Missing password", status_code=400)
             return
 
-        if post_data["password"][0] != PASSWORD:
+        if not hmac.compare_digest(
+            post_data["password"][0].encode("utf-8"), PASSWORD.encode("utf-8")
+        ):
             self.show_text("Incorrect password", status_code=400)
             return
 
-        token = hashlib.sha256((PASSWORD + SALT).encode("utf-8")).hexdigest()
         redirect_path = "/"
         if "redirect_path" in post_data:
             redirect_path = post_data["redirect_path"][0]
-        if not redirect_path.startswith("/"):
+        if not is_local_path(redirect_path):
             redirect_path = "/"
 
         self.send_response(302)
 
-        self.send_header("Set-Cookie", f"just-auth-token={token}; Max-Age={7*24*60*60}")
+        self.send_header(
+            "Set-Cookie",
+            f"just-auth-token={TOKEN}; Max-Age={7*24*60*60}; Path=/; "
+            "HttpOnly; Secure; SameSite=Lax",
+        )
         self.send_header("Location", redirect_path)
         self.end_headers()
 
@@ -153,10 +168,7 @@ class JustAuthHandler(http.server.BaseHTTPRequestHandler):
             cookie = cookie.strip()
             if cookie.startswith("just-auth-token="):
                 token = cookie[len("just-auth-token=") :]
-                return (
-                    token
-                    == hashlib.sha256((PASSWORD + SALT).encode("utf-8")).hexdigest()
-                )
+                return hmac.compare_digest(token.encode("utf-8"), TOKEN.encode("utf-8"))
         return False
 
 
