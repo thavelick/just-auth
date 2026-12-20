@@ -18,13 +18,14 @@ The idea here is you'd put this between a reverse-proxy capable web server like 
 It contains a simple login form, and sets a cookie to track logged in status.
 The url you proxy to needs to be http, not https.
 It is expected that the web server in front of Just Auth will provide https.
+The login cookie is marked `Secure`, so browsers only send it over https (or to `localhost`).
 
 ### Environment Variables
 
 | Variable | Description | Default |
 | -------- | ----------- | ------- |
-| JUST_AUTH_PASSWORD | The password to use for authentication | super secret password |
-| JUST_AUTH_SALT | The salt to use for hashing the password | pretty secret salt |
+| JUST_AUTH_PASSWORD | The password to use for authentication | None; required |
+| JUST_AUTH_SALT | The salt to use for hashing the password | None; required |
 | JUST_AUTH_PROXY_TO_URL | The url to proxy to | http://localhost:8000 |
 | JUST_AUTH_PORT | The port to listen on | 8486
 
@@ -60,7 +61,7 @@ To make this run behind just auth you'd
 1. Instal just auth
 2. Run just auth with
     ```
-    JUST_AUTH_PASSWORD=your-pw JUST_AUTH_SALT=XdQ8KNyf2htjgsLqsY2AJ JUST_AUTH_PROXY_TO_URL=http://localhost:7777 PORT=7778 ./just-auth.py
+    JUST_AUTH_PASSWORD=your-pw JUST_AUTH_SALT=XdQ8KNyf2htjgsLqsY2AJ JUST_AUTH_PROXY_TO_URL=http://localhost:7777 JUST_AUTH_PORT=7778 ./just-auth.py
     ```
 3. Update the nginx config with to proxy to the just auth port instead:
     ```
